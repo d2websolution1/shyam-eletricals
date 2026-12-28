@@ -181,16 +181,16 @@ export default function AboutPage() {
       </section>
 
       {/* Quality Strip */}
-      <section className="py-12 bg-[#0B1F4D] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <section className="py-10 bg-gradient-to-r from-[#EFF6FF] via-white to-[#FFF7ED] border-y border-slate-200/80 text-[#0F172A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             '100% Quality Tested Panels',
             'Genuine Authorized Switchgear',
             'Custom Engineering Support',
             'Fast Sahibabad & NCR Dispatch',
           ].map((text) => (
-            <div key={text} className="flex items-center gap-3 text-sm font-semibold">
-              <CheckCircle2 className="w-5 h-5 text-[#FF8A2B] shrink-0" />
+            <div key={text} className="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs text-sm font-semibold">
+              <CheckCircle2 className="w-5 h-5 text-[#EA580C] shrink-0" />
               <span>{text}</span>
             </div>
           ))}

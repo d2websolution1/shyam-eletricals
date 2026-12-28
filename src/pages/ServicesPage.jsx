@@ -95,18 +95,17 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Operational Blueprint (Mirrors Reference /services page) */}
-      <section className="py-20 bg-[#06122E] text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-industrial-grid opacity-30 pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Operational Blueprint (Light Theme) */}
+      <section className="py-20 bg-[#F8FAFC] border-t border-slate-200/70 bg-dot-pattern">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF9B4F]">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-[#FFF7ED] border border-orange-200 text-xs font-bold uppercase tracking-[0.18em] text-[#EA580C]">
               Operational Blueprint
             </span>
-            <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold">
-              How We <span className="text-gradient-brand">Work</span>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#0F172A]">
+              How We <span className="text-[#1E3A8A]">Work</span>
             </h2>
-            <p className="mt-3 text-slate-300 text-sm sm:text-base">
+            <p className="mt-3 text-slate-600 text-sm sm:text-base">
               An engineered, step-by-step execution flow built to keep your industrial operations
               running reliably.
             </p>
@@ -115,12 +114,12 @@ export default function ServicesPage() {
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {PROCESS_STEPS.map((step) => (
               <StaggerItem key={step.step}>
-                <div className="h-full p-6 rounded-3xl bg-white/5 border border-white/10">
-                  <div className="font-display text-3xl font-extrabold text-[#FF8A2B] mb-3">
+                <div className="card-pro h-full p-6 rounded-3xl">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white font-display text-base font-extrabold flex items-center justify-center shadow-sm mb-4">
                     {step.step}
                   </div>
-                  <h3 className="font-display font-bold text-lg text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm text-slate-300 leading-relaxed">{step.desc}</p>
+                  <h3 className="font-display font-extrabold text-lg text-[#0F172A]">{step.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                 </div>
               </StaggerItem>
             ))}

@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingActions from './components/FloatingActions';
 import ScrollToTop from './components/ScrollToTop';
+import { ScrollProgressBar } from './components/MotionPrimitives';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
@@ -40,7 +41,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <ScrollProgressBar />
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
         <Navbar />
         <main className="flex-1">
           <AnimatedRoutes />

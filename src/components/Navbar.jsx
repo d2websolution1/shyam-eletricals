@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
+  ArrowRight,
+  BadgeCheck,
   ChevronDown,
   Cpu,
   MapPin,
@@ -11,8 +13,6 @@ import {
   ShieldCheck,
   X,
   Zap,
-  ArrowRight,
-  BadgeCheck,
 } from 'lucide-react';
 import { COMPANY, SERVICES } from '../data/siteData';
 
@@ -61,54 +61,52 @@ export default function Navbar() {
   const isServiceActive = location.pathname.startsWith('/services');
 
   const navLinkClass = ({ isActive }) =>
-    `relative px-3 py-2 text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
-      isActive
-        ? 'text-[#F25C05]'
-        : 'text-slate-700 hover:text-[#153683]'
+    `relative px-3.5 py-2 text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
+      isActive ? 'text-[#EA580C]' : 'text-slate-700 hover:text-[#1E3A8A]'
     }`;
 
   return (
     <header className="sticky top-0 z-50 w-full">
-      {/* Top Industrial Info Bar */}
-      <div className="bg-[#06122E] text-slate-200 text-xs border-b border-white/10">
+      {/* Crisp Light Top Info Strip */}
+      <div className="bg-[#F1F5F9] text-slate-600 text-xs border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 truncate">
-            <span className="inline-flex items-center gap-1.5 text-slate-300 truncate">
-              <MapPin className="w-3.5 h-3.5 text-[#F25C05] shrink-0" />
-              <span className="truncate">{COMPANY.shortAddress}</span>
+            <span className="inline-flex items-center gap-1.5 truncate">
+              <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+              <span className="truncate font-medium">{COMPANY.shortAddress}</span>
             </span>
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/10 text-amber-300 font-medium tracking-wide shrink-0">
-              <BadgeCheck className="w-3.5 h-3.5" />
+            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[#1E3A8A] font-semibold tracking-wide shrink-0">
+              <BadgeCheck className="w-3.5 h-3.5 text-[#EA580C]" />
               GSTIN: {COMPANY.gstin}
             </span>
           </div>
           <div className="flex items-center gap-4 shrink-0">
-            <span className="hidden lg:inline text-slate-400">
-              Prop: <strong className="text-white font-medium">{COMPANY.proprietor}</strong>
+            <span className="hidden lg:inline text-slate-500">
+              Prop: <strong className="text-slate-800 font-semibold">{COMPANY.proprietor}</strong>
             </span>
             <a
               href={`tel:+91${COMPANY.phones[1]}`}
-              className="hidden sm:inline-flex items-center gap-1 text-slate-300 hover:text-[#FF8A2B] transition-colors font-medium"
+              className="hidden sm:inline-flex items-center gap-1 text-slate-700 hover:text-[#EA580C] transition-colors font-semibold"
             >
-              <Phone className="w-3 h-3" />
+              <Phone className="w-3 h-3 text-[#1E3A8A]" />
               {COMPANY.phones[1]}
             </a>
           </div>
         </div>
       </div>
 
-      {/* Main Navbar */}
+      {/* Main Light Glass Navbar */}
       <div
         className={`w-full transition-all duration-300 border-b ${
           scrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(11,31,77,0.08)] border-slate-200/80'
-            : 'bg-white border-slate-100'
+            ? 'bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(15,23,42,0.06)] border-slate-200/90'
+            : 'bg-white border-slate-200/60'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-4">
           {/* Logo & Brand */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
-            <div className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-[#153683]/15 group-hover:ring-[#F25C05] transition-all duration-300 shadow-sm bg-white">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-[#1E3A8A]/12 group-hover:ring-[#EA580C] transition-all duration-300 shadow-xs bg-white">
               <img
                 src={COMPANY.logo}
                 alt="Shyam Electricals Logo"
@@ -117,8 +115,8 @@ export default function Navbar() {
             </div>
             <div className="leading-tight">
               <div className="font-display text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-1">
-                <span className="text-[#153683]">SHYAM</span>
-                <span className="text-[#F25C05]">ELECTRICALS</span>
+                <span className="text-[#1E3A8A]">SHYAM</span>
+                <span className="text-[#EA580C]">ELECTRICALS</span>
               </div>
               <div className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                 Panels • VFD • Earthing • Switchgear
@@ -127,7 +125,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5">
             <NavLink to="/" end className={navLinkClass}>
               {({ isActive }) => (
                 <>
@@ -135,7 +133,7 @@ export default function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                      className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                     />
                   )}
                 </>
@@ -149,7 +147,7 @@ export default function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                      className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                     />
                   )}
                 </>
@@ -167,22 +165,20 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setDropdownOpen((v) => !v)}
                 aria-expanded={dropdownOpen}
-                className={`relative px-3 py-2 text-sm font-semibold inline-flex items-center gap-1 transition-colors duration-200 cursor-pointer whitespace-nowrap ${
-                  isServiceActive
-                    ? 'text-[#F25C05]'
-                    : 'text-slate-700 hover:text-[#153683]'
+                className={`relative px-3.5 py-2 text-sm font-semibold inline-flex items-center gap-1 transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                  isServiceActive ? 'text-[#EA580C]' : 'text-slate-700 hover:text-[#1E3A8A]'
                 }`}
               >
                 Services
                 <ChevronDown
                   className={`w-4 h-4 transition-transform duration-200 ${
-                    dropdownOpen ? 'rotate-180 text-[#F25C05]' : ''
+                    dropdownOpen ? 'rotate-180 text-[#EA580C]' : ''
                   }`}
                 />
                 {isServiceActive && (
                   <motion.span
                     layoutId="nav-active-bar"
-                    className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                    className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                   />
                 )}
               </button>
@@ -194,11 +190,11 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.98 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[360px]"
+                    className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[368px]"
                   >
-                    <div className="bg-white rounded-2xl shadow-[0_24px_60px_rgba(6,18,46,0.16)] border border-slate-200/80 overflow-hidden">
-                      <div className="px-4 py-2.5 bg-[#F4F7FB] border-b border-slate-100 flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#153683]">
+                    <div className="bg-white rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.12)] border border-slate-200/90 overflow-hidden">
+                      <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-slate-100 flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
                           Our Core Services
                         </span>
                         <span className="text-[11px] font-medium text-slate-500">4 Divisions</span>
@@ -212,24 +208,22 @@ export default function Navbar() {
                               key={service.slug}
                               to={`/services/${service.slug}`}
                               className={`flex items-start gap-3 p-2.5 rounded-xl transition-all duration-200 group ${
-                                active
-                                  ? 'bg-[#EEF3FA] text-[#153683]'
-                                  : 'hover:bg-[#F4F7FB]'
+                                active ? 'bg-[#EFF6FF] text-[#1E3A8A]' : 'hover:bg-[#F8FAFC]'
                               }`}
                             >
                               <div
                                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                                   active
-                                    ? 'bg-[#F25C05] text-white'
-                                    : 'bg-[#153683]/10 text-[#153683] group-hover:bg-[#F25C05] group-hover:text-white'
+                                    ? 'bg-[#EA580C] text-white'
+                                    : 'bg-[#EFF6FF] text-[#1E3A8A] group-hover:bg-[#EA580C] group-hover:text-white'
                                 }`}
                               >
                                 <Icon className="w-5 h-5" />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <div className="text-sm font-bold text-slate-900 group-hover:text-[#153683] flex items-center justify-between gap-2">
+                                <div className="text-sm font-bold text-slate-900 group-hover:text-[#1E3A8A] flex items-center justify-between gap-2">
                                   <span className="truncate">{service.title}</span>
-                                  <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#F25C05] transition-all shrink-0" />
+                                  <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#EA580C] transition-all shrink-0" />
                                 </div>
                                 <div className="text-xs text-slate-500 line-clamp-1 mt-0.5">
                                   {service.accentTag}
@@ -241,10 +235,10 @@ export default function Navbar() {
                       </div>
                       <Link
                         to="/services"
-                        className="flex items-center justify-between px-4 py-3 bg-[#0B1F4D] text-white text-xs font-bold hover:bg-[#153683] transition-colors"
+                        className="flex items-center justify-between px-4 py-3 bg-[#EFF6FF] text-[#1E3A8A] border-t border-blue-100 text-xs font-bold hover:bg-[#1E3A8A] hover:text-white transition-colors"
                       >
                         <span>Explore All Services Overview</span>
-                        <ArrowRight className="w-4 h-4 text-[#FF8A2B]" />
+                        <ArrowRight className="w-4 h-4" />
                       </Link>
                     </div>
                   </motion.div>
@@ -259,7 +253,7 @@ export default function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                      className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                     />
                   )}
                 </>
@@ -273,7 +267,7 @@ export default function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                      className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                     />
                   )}
                 </>
@@ -287,7 +281,7 @@ export default function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                      className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                     />
                   )}
                 </>
@@ -301,7 +295,7 @@ export default function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-[#F25C05]"
+                      className="absolute left-3.5 right-3.5 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#1E3A8A] to-[#EA580C]"
                     />
                   )}
                 </>
@@ -313,9 +307,9 @@ export default function Navbar() {
           <div className="flex items-center gap-3 shrink-0">
             <a
               href={`tel:+91${COMPANY.primaryPhone}`}
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F25C05] to-[#FF7A1F] text-white text-sm font-bold shadow-[0_8px_22px_rgba(242,92,5,0.28)] hover:shadow-[0_12px_28px_rgba(242,92,5,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold shadow-[0_8px_20px_rgba(234,88,12,0.25)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
-              <Phone className="w-4 h-4 fill-white/20" />
+              <Phone className="w-4 h-4" />
               <span>Call: {COMPANY.primaryPhone}</span>
             </a>
 
@@ -323,7 +317,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle navigation menu"
-              className="lg:hidden w-10 h-10 rounded-xl bg-[#F4F7FB] text-[#0B1F4D] hover:bg-[#EEF3FA] inline-flex items-center justify-center transition-colors"
+              className="lg:hidden w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#0F172A] hover:bg-[#EFF6FF] inline-flex items-center justify-center transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -352,7 +346,7 @@ export default function Navbar() {
                   end={item.to === '/'}
                   className={({ isActive }) =>
                     `block px-4 py-2.5 rounded-xl text-sm font-semibold ${
-                      isActive ? 'bg-[#EEF3FA] text-[#F25C05]' : 'text-slate-800 hover:bg-slate-50'
+                      isActive ? 'bg-[#EFF6FF] text-[#EA580C]' : 'text-slate-800 hover:bg-slate-50'
                     }`
                   }
                 >
@@ -365,12 +359,12 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setMobileServicesOpen((v) => !v)}
-                  className="w-full px-4 py-2.5 flex items-center justify-between text-sm font-bold text-[#153683]"
+                  className="w-full px-4 py-2.5 flex items-center justify-between text-sm font-bold text-[#1E3A8A]"
                 >
                   <span>Services (4 Divisions)</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
-                      mobileServicesOpen ? 'rotate-180 text-[#F25C05]' : ''
+                      mobileServicesOpen ? 'rotate-180 text-[#EA580C]' : ''
                     }`}
                   />
                 </button>
@@ -385,7 +379,7 @@ export default function Navbar() {
                       <div className="p-2 space-y-1">
                         <Link
                           to="/services"
-                          className="block px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#153683] hover:bg-[#F4F7FB]"
+                          className="block px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#F8FAFC]"
                         >
                           All Services Overview →
                         </Link>
@@ -398,7 +392,7 @@ export default function Navbar() {
                               className={({ isActive }) =>
                                 `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
                                   isActive
-                                    ? 'bg-[#F25C05]/10 text-[#F25C05] font-semibold'
+                                    ? 'bg-[#FFF7ED] text-[#EA580C] font-semibold'
                                     : 'text-slate-700 hover:bg-slate-50'
                                 }`
                               }
@@ -425,7 +419,7 @@ export default function Navbar() {
                   to={item.to}
                   className={({ isActive }) =>
                     `block px-4 py-2.5 rounded-xl text-sm font-semibold ${
-                      isActive ? 'bg-[#EEF3FA] text-[#F25C05]' : 'text-slate-800 hover:bg-slate-50'
+                      isActive ? 'bg-[#EFF6FF] text-[#EA580C]' : 'text-slate-800 hover:bg-slate-50'
                     }`
                   }
                 >
@@ -436,14 +430,14 @@ export default function Navbar() {
               <div className="pt-3 mt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
                 <a
                   href={`tel:+91${COMPANY.phones[0]}`}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#F25C05] text-white text-xs font-bold"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   {COMPANY.phones[0]}
                 </a>
                 <a
                   href={`tel:+91${COMPANY.phones[1]}`}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#153683] text-white text-xs font-bold"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   {COMPANY.phones[1]}

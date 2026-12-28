@@ -1,42 +1,97 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 
-  --color-navy-950: #06122E;
-  --color-navy-900: #0B1F4D;
-  --color-navy-800: #102B6B;
-  --color-brand-blue: #153683;
-  --color-brand-blue-light: #2554B8;
-  --color-brand-orange: #F25C05;
-  --color-brand-orange-hover: #D94E00;
-  --color-brand-amber: #FF8A2B;
-  --color-surface-soft: #F4F7FB;
-  --color-surface-tint: #EEF3FA;
+  /* Light Executive Industrial Palette harmonized with SE Logo */
+  --color-ink-900: #0F172A;
+  --color-ink-700: #334155;
+  --color-ink-500: #64748B;
+
+  --color-navy-950: #0F2352;
+  --color-navy-900: #16306B;
+  --color-brand-blue: #1D4ED8;
+  --color-brand-royal: #1E3A8A;
+  --color-brand-orange: #EA580C;
+  --color-brand-orange-hover: #C2410C;
+  --color-brand-amber: #F97316;
+
+  --color-surface-canvas: #F8FAFC;
+  --color-surface-soft: #F1F5F9;
+  --color-surface-tint: #EFF6FF;
+  --color-surface-warm: #FFF7ED;
 }
 
 html {
   scroll-behavior: smooth;
   font-family: var(--font-sans);
+  background-color: #F8FAFC;
+  color: #0F172A;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-/* Subtle industrial blueprint grid pattern for dark hero sections */
-.bg-industrial-grid {
+/* Soft architectural grid for light hero banners */
+.bg-light-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(30, 58, 138, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 58, 138, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-/* Soft dot grid for light sections */
+/* Subtle dot pattern */
 .bg-dot-pattern {
-  background-image: radial-gradient(rgba(21, 54, 131, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(30, 58, 138, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Subtle brand gradient text */
+.text-gradient-brand {
+  background: linear-gradient(120deg, #1E3A8A 0%, #2563EB 50%, #EA580C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-orange {
+  background: linear-gradient(120deg, #EA580C 0%, #F97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Executive elevated light card */
+.card-pro {
+  background: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.card-pro:hover {
+  transform: translateY(-5px);
+  border-color: rgba(30, 58, 138, 0.2);
+  box-shadow: 0 20px 44px rgba(30, 58, 138, 0.09), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* Smooth ambient float */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5s ease-in-out infinite;
 }
 
 /* Infinite marquee for authorized brand logos */
@@ -52,36 +107,28 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 30s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Subtle gradient text */
-.text-gradient-brand {
-  background: linear-gradient(120deg, #F25C05 0%, #FF9642 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Custom sleek scrollbar */
+/* Sleek scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F7FB;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #153683;
+  background: #94A3B8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #F25C05;
+  background: #1E3A8A;
 }

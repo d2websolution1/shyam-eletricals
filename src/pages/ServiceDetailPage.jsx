@@ -67,15 +67,15 @@ export default function ServiceDetailPage() {
                   alt={service.title}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-4 left-4 right-4 bg-[#06122E]/88 backdrop-blur-md text-white px-4 py-3 rounded-2xl border border-white/10 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F25C05] flex items-center justify-center shrink-0">
+                <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md text-[#0F172A] px-4 py-3 rounded-2xl border border-slate-200/80 shadow-lg flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#EA580C] text-white flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#FF9B4F] uppercase tracking-wider">
+                    <div className="text-[11px] font-bold text-[#EA580C] uppercase tracking-wider">
                       Shyam Electricals Division
                     </div>
-                    <div className="font-display font-bold text-sm truncate">{service.title}</div>
+                    <div className="font-display font-bold text-sm truncate text-[#1E3A8A]">{service.title}</div>
                   </div>
                 </div>
               </div>

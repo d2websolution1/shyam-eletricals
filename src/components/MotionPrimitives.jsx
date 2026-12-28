@@ -1,7 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useSpring } from 'framer-motion';
 
 export const EASE_PREMIUM = [0.22, 1, 0.36, 1];
+
+export function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#EA580C] origin-left z-[60] pointer-events-none"
+    />
+  );
+}
 
 export function Reveal({ children, delay = 0, y = 24, className = '' }) {
   return (
@@ -40,10 +56,11 @@ export function StaggerItem({ children, className = '' }) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 22 },
+        hidden: { opacity: 0, y: 20, scale: 0.985 },
         visible: {
           opacity: 1,
           y: 0,
+          scale: 1,
           transition: { duration: 0.55, ease: EASE_PREMIUM },
         },
       }}
@@ -87,10 +104,10 @@ export function AnimatedStat({ value, label }) {
 
   return (
     <div ref={ref} className="text-center">
-      <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+      <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1E3A8A]">
         {display}
       </div>
-      <div className="mt-1 text-xs sm:text-sm font-medium opacity-80">{label}</div>
+      <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600">{label}</div>
     </div>
   );
 }
@@ -98,10 +115,10 @@ export function AnimatedStat({ value, label }) {
 export function PageShell({ children }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.38, ease: EASE_PREMIUM }}
+      transition={{ duration: 0.35, ease: EASE_PREMIUM }}
     >
       {children}
     </motion.div>
