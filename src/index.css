@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-navy-950: #06122E;
+  --color-navy-900: #0B1F4D;
+  --color-navy-800: #102B6B;
+  --color-brand-blue: #153683;
+  --color-brand-blue-light: #2554B8;
+  --color-brand-orange: #F25C05;
+  --color-brand-orange-hover: #D94E00;
+  --color-brand-amber: #FF8A2B;
+  --color-surface-soft: #F4F7FB;
+  --color-surface-tint: #EEF3FA;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle industrial blueprint grid pattern for dark hero sections */
+.bg-industrial-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Soft dot grid for light sections */
+.bg-dot-pattern {
+  background-image: radial-gradient(rgba(21, 54, 131, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Infinite marquee for authorized brand logos */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle gradient text */
+.text-gradient-brand {
+  background: linear-gradient(120deg, #F25C05 0%, #FF9642 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F7FB;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #153683;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F25C05;
+}
