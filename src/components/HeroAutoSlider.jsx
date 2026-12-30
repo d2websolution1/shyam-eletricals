@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -7,268 +7,468 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Pause,
   Phone,
+  Play,
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { COMPANY } from '../data/siteData';
+import { COMPANY, PRODUCTS } from '../data/siteData';
 import { EASE_PREMIUM } from './MotionPrimitives';
 
-const HERO_SLIDES = [
-  {
-    id: 'panels',
-    badge: 'Industrial Panel Engineering • Sahibabad',
-    title: 'Precision-Built',
-    highlight: 'Electrical Control Panels',
-    description:
-      'Custom PLC, Servo Automation, APFC Capacitor Bank & VFD Enclosure panels wired with genuine Schneider Electric & L&T switchgear — load-tested for zero downtime.',
-    image: '/images/panel-plc-servo.jpg',
-    secondaryImage: '/images/panel-apfc-capacitor.jpg',
-    primaryCta: { label: 'Explore Control Panels', to: '/services/electrical-control-panels' },
-    secondaryCta: { label: 'View All Products', to: '/products' },
-    highlights: ['IP54/IP55 Powder-Coated', 'Ferrule-Labeled Wiring', 'Factory Load Tested'],
-    floatingTag: 'IS 8623 / IEC 61439 Compliant',
-  },
-  {
-    id: 'vfd',
-    badge: 'Smart Energy Savings • Authorized Brands',
-    title: 'High-Efficiency',
-    highlight: 'AC Drives (VFD) Solutions',
-    description:
-      'Genuine CG Emotron Dedicated Drives, INVT Goodrive10 & Heavy-Duty Vector VFDs designed to slash motor energy consumption by up to 40% with smooth speed control.',
-    image: '/images/vfd-emotron-cg.jpg',
-    secondaryImage: '/images/vfd-invt-goodrive10.jpg',
-    primaryCta: { label: 'Explore AC Drives (VFD)', to: '/services/ac-drives-vfd' },
-    secondaryCta: { label: 'Request Best Price', to: '/contact-us' },
-    highlights: ['CG Emotron & INVT Stock', 'Pre-Wired VFD Cabinets', 'Parameter Setup Support'],
-    floatingTag: 'Up to 40% Energy Savings',
-  },
-  {
-    id: 'earthing',
-    badge: 'Certified Industrial Safety Systems',
-    title: 'Maintenance-Free',
-    highlight: 'Earthing Rods & Arresters',
-    description:
-      'High-purity copper-bonded chemical earthing electrodes, perforated GI pipes, brass clamps, and multi-spike copper lightning arresters for total plant protection.',
-    image: '/images/service-earthing-rods.jpg',
-    secondaryImage: '/images/hero-industrial.jpg',
-    primaryCta: { label: 'Explore Earthing Rods', to: '/services/earthing-rods' },
-    secondaryCta: { label: 'Get Bulk Quote', to: '/contact-us' },
-    highlights: ['250-Micron Cu Bonding', 'Low Earth Resistance', 'IS 3043 Safety Grade'],
-    floatingTag: '15–25+ Year Grounding Life',
-  },
-  {
-    id: 'contactors',
-    badge: 'Genuine Ready-Stock Switchgear',
-    title: 'Heavy-Duty',
-    highlight: 'Power Contactors & Relays',
-    description:
-      'Reliable 3-pole & 4-pole AC-3 motor duty contactors, capacitor-duty switching contactors, and thermal overload relays from Schneider, L&T, Siemens & ABB.',
-    image: '/images/service-contactors.jpg',
-    secondaryImage: '/images/panel-emotron-enclosure.jpg',
-    primaryCta: { label: 'Explore Contactors', to: '/services/contactors' },
-    secondaryCta: { label: 'Call for Availability', to: '/contact-us' },
-    highlights: ['9A to 800A Range', 'Capacitor Duty AC-6b', 'GST B2B Dispatch'],
-    floatingTag: 'Same-Day NCR Dispatch',
-  },
-];
+const SLIDE_DURATION = 5000;
 
-const SLIDE_INTERVAL = 5200;
+const CATEGORY_THEMES = {
+  'Electrical Control Panels': {
+    accent: '#1E3A8A',
+    accentLight: '#EFF6FF',
+    accentBorder: '#BFDBFE',
+    orbA: 'rgba(37, 99, 235, 0.14)',
+    orbB: 'rgba(234, 88, 12, 0.09)',
+    chipText: '#1E3A8A',
+    barGradient: 'from-[#1E3A8A] via-[#2563EB] to-[#EA580C]',
+    imageFit: 'cover',
+  },
+  'AC Drives (VFD)': {
+    accent: '#EA580C',
+    accentLight: '#FFF7ED',
+    accentBorder: '#FED7AA',
+    orbA: 'rgba(234, 88, 12, 0.14)',
+    orbB: 'rgba(30, 58, 138, 0.10)',
+    chipText: '#C2410C',
+    barGradient: 'from-[#EA580C] via-[#F97316] to-[#1E3A8A]',
+    imageFit: 'contain',
+  },
+  'Earthing Rods': {
+    accent: '#B45309',
+    accentLight: '#FFFBEB',
+    accentBorder: '#FDE68A',
+    orbA: 'rgba(217, 119, 6, 0.13)',
+    orbB: 'rgba(30, 58, 138, 0.09)',
+    chipText: '#92400E',
+    barGradient: 'from-[#D97706] via-[#EA580C] to-[#1E3A8A]',
+    imageFit: 'cover',
+  },
+  Contactors: {
+    accent: '#1E40AF',
+    accentLight: '#EEF2FF',
+    accentBorder: '#C7D2FE',
+    orbA: 'rgba(59, 130, 246, 0.13)',
+    orbB: 'rgba(234, 88, 12, 0.10)',
+    chipText: '#1E3A8A',
+    barGradient: 'from-[#1E3A8A] via-[#4F46E5] to-[#EA580C]',
+    imageFit: 'cover',
+  },
+};
 
-export default function HeroAutoSlider() {
-  const [index, setIndex] = useState(0);
+const contentVariants = {
+  enter: (dir) => ({
+    opacity: 0,
+    x: dir > 0 ? 40 : -40,
+    filter: 'blur(4px)',
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.52, ease: EASE_PREMIUM },
+  },
+  exit: (dir) => ({
+    opacity: 0,
+    x: dir > 0 ? -36 : 36,
+    filter: 'blur(4px)',
+    transition: { duration: 0.32, ease: EASE_PREMIUM },
+  }),
+};
+
+const mediaVariants = {
+  enter: (dir) => ({
+    opacity: 0,
+    x: dir > 0 ? 60 : -60,
+    scale: 0.92,
+    rotateY: dir > 0 ? 10 : -10,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    rotateY: 0,
+    transition: { duration: 0.62, ease: EASE_PREMIUM },
+  },
+  exit: (dir) => ({
+    opacity: 0,
+    x: dir > 0 ? -60 : 60,
+    scale: 0.94,
+    rotateY: dir > 0 ? -8 : 8,
+    transition: { duration: 0.38, ease: EASE_PREMIUM },
+  }),
+};
+
+export default function HeroAutoSlider({ onRequestQuote }) {
+  const [[index, direction], setSlide] = useState([0, 1]);
   const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const thumbScrollRef = useRef(null);
+
+  const total = PRODUCTS.length;
+  const product = PRODUCTS[index];
+  const theme = CATEGORY_THEMES[product.category] || CATEGORY_THEMES['Electrical Control Panels'];
+
+  const paginate = useCallback(
+    (newDirection) => {
+      setSlide(([prev]) => {
+        const next = (prev + newDirection + total) % total;
+        return [next, newDirection];
+      });
+    },
+    [total]
+  );
+
+  const goToSlide = useCallback(
+    (targetIdx) => {
+      setSlide(([prev]) => {
+        if (targetIdx === prev) return [prev, 1];
+        return [targetIdx, targetIdx > prev ? 1 : -1];
+      });
+    },
+    []
+  );
+
+  const isAutoPlaying = !paused && !hovered;
 
   useEffect(() => {
-    if (paused) return;
+    if (!isAutoPlaying) return;
     const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, SLIDE_INTERVAL);
+      paginate(1);
+    }, SLIDE_DURATION);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [isAutoPlaying, paginate, index]);
 
-  const slide = HERO_SLIDES[index];
-  const goPrev = () => setIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  const goNext = () => setIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  // Keep active thumbnail smoothly scrolled into view horizontally ONLY (never scrolls page vertically)
+  useEffect(() => {
+    const container = thumbScrollRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector(`[data-thumb-idx="${index}"]`);
+    if (activeEl) {
+      const targetLeft = activeEl.offsetLeft - container.clientWidth / 2 + activeEl.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }, [index]);
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight') paginate(1);
+    if (e.key === 'ArrowLeft') paginate(-1);
+    if (e.key === ' ') {
+      e.preventDefault();
+      setPaused((p) => !p);
+    }
+  };
 
   return (
     <section
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      className="relative overflow-hidden bg-gradient-to-br from-white via-[#F4F8FF] to-[#FFF6EE] border-b border-slate-200/80"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label="Featured products showcase slider"
+      className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#FFF9F4] border-b border-slate-200/80 focus:outline-none"
     >
-      {/* Subtle Light Architectural Grid & Soft Ambient Orbs */}
-      <div className="absolute inset-0 bg-light-grid opacity-80 pointer-events-none" />
-      <div className="absolute -top-24 -right-24 w-[460px] h-[460px] rounded-full bg-[#2563EB]/8 blur-[100px] pointer-events-none" />
-      <div className="absolute -bottom-32 -left-16 w-[400px] h-[400px] rounded-full bg-[#EA580C]/8 blur-[100px] pointer-events-none" />
+      {/* Dynamic Ambient Orbs shifting color smoothly per product */}
+      <motion.div
+        animate={{ backgroundColor: theme.orbA }}
+        transition={{ duration: 0.9, ease: 'easeInOut' }}
+        className="absolute -top-28 right-[5%] w-[520px] h-[520px] rounded-full blur-[120px] pointer-events-none"
+      />
+      <motion.div
+        animate={{ backgroundColor: theme.orbB }}
+        transition={{ duration: 0.9, ease: 'easeInOut' }}
+        className="absolute -bottom-32 -left-16 w-[440px] h-[440px] rounded-full blur-[110px] pointer-events-none"
+      />
+      <div className="absolute inset-0 bg-light-grid opacity-75 pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center min-h-[460px]">
-          {/* Left Animated Slide Copy */}
-          <div className="lg:col-span-6 space-y-6">
-            <AnimatePresence mode="wait">
+      {/* Main Viewport-Fitted Hero Stage */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-8 sm:pb-10 lg:pt-10 lg:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* LEFT: Product Details & Animated Copy */}
+          <div className="lg:col-span-6 order-2 lg:order-1">
+            <AnimatePresence mode="wait" custom={direction}>
               <motion.div
-                key={slide.id}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.48, ease: EASE_PREMIUM }}
-                className="space-y-5"
+                key={product.id}
+                custom={direction}
+                variants={contentVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="space-y-4"
               >
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">
-                  <Zap className="w-3.5 h-3.5 text-[#EA580C] fill-[#EA580C]" />
-                  {slide.badge}
+                {/* Animated Category + Counter Pill */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    style={{
+                      backgroundColor: theme.accentLight,
+                      borderColor: theme.accentBorder,
+                      color: theme.chipText,
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider shadow-2xs"
+                  >
+                    <Zap className="w-3.5 h-3.5 text-[#EA580C] fill-[#EA580C]" />
+                    {product.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs">
+                    <Sparkles className="w-3 h-3 text-[#EA580C]" />
+                    {product.brand}
+                  </span>
                 </div>
 
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-[#0F172A] leading-[1.09] tracking-tight">
-                  {slide.title}{' '}
-                  <span className="text-gradient-orange block sm:inline">{slide.highlight}</span>
+                {/* Big Crisp Display Title */}
+                <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-[#0F172A] leading-[1.1] tracking-tight">
+                  {product.name}
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-                  {slide.description}
+                {/* Description */}
+                <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+                  {product.shortDesc}
                 </p>
 
-                {/* Highlight Checks */}
-                <div className="flex flex-wrap gap-2.5 pt-1">
-                  {slide.highlights.map((h) => (
-                    <span
-                      key={h}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-xs"
+                {/* Crisp Spec Pills */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-w-xl">
+                  {product.specs.slice(0, 4).map((sp, i) => (
+                    <motion.div
+                      key={sp}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: 0.08 + i * 0.05, ease: EASE_PREMIUM }}
+                      className="flex items-start gap-2 px-3 py-2 rounded-xl bg-white/90 border border-slate-200/80 shadow-2xs"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      {h}
-                    </span>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      <span className="text-xs font-semibold text-slate-700 leading-snug">{sp}</span>
+                    </motion.div>
                   ))}
                 </div>
 
-                {/* CTAs */}
+                {/* Action CTAs */}
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Link
-                    to={slide.primaryCta.to}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#1E3A8A] hover:bg-[#16306B] text-white font-bold text-sm shadow-[0_12px_28px_rgba(30,58,138,0.22)] hover:-translate-y-0.5 transition-all"
+                  <button
+                    type="button"
+                    onClick={() => onRequestQuote?.(product)}
+                    className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316] hover:from-[#C2410C] hover:to-[#EA580C] text-white font-bold text-sm shadow-[0_12px_28px_rgba(234,88,12,0.28)] hover:-translate-y-0.5 transition-all cursor-pointer"
                   >
-                    {slide.primaryCta.label}
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                    <span>Get Best Price</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+
                   <Link
-                    to={slide.secondaryCta.to}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#FFF7ED] border border-slate-300 hover:border-[#EA580C]/60 text-[#0F172A] hover:text-[#EA580C] font-bold text-sm transition-all shadow-xs"
+                    to={`/services/${product.categorySlug}`}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1E3A8A] hover:bg-[#16306B] text-white font-bold text-sm shadow-[0_10px_24px_rgba(30,58,138,0.2)] hover:-translate-y-0.5 transition-all"
                   >
-                    {slide.secondaryCta.label}
+                    View Specifications
                   </Link>
+
+                  <a
+                    href={`tel:+91${COMPANY.primaryPhone}`}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#0F172A] hover:text-[#EA580C] transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#EA580C]" />
+                    {COMPANY.primaryPhone}
+                  </a>
                 </div>
               </motion.div>
             </AnimatePresence>
 
-            {/* Trust Micro-Bar */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 border-t border-slate-200/80 text-xs text-slate-600">
+            {/* Compact Trust Strip */}
+            <div className="mt-5 pt-3.5 border-t border-slate-200/80 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-medium text-slate-500">
               <span className="inline-flex items-center gap-1.5">
-                <BadgeCheck className="w-4 h-4 text-[#1E3A8A]" />
-                GSTIN: <strong className="text-slate-900">{COMPANY.gstin}</strong>
+                <BadgeCheck className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                GST Registered: <strong className="text-slate-800">{COMPANY.gstin}</strong>
               </span>
-              <a
-                href={`tel:+91${COMPANY.primaryPhone}`}
-                className="inline-flex items-center gap-1.5 font-bold text-[#EA580C] hover:underline"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                {COMPANY.primaryPhoneFormatted}
-              </a>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Ready Stock • Site-IV Sahibabad
+              </span>
             </div>
           </div>
 
-          {/* Right Animated Layered Product Visual */}
-          <div className="lg:col-span-6 relative">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={slide.id}
-                initial={{ opacity: 0, scale: 0.96, x: 16 }}
-                animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.97, x: -16 }}
-                transition={{ duration: 0.55, ease: EASE_PREMIUM }}
-                className="relative pb-8 sm:pb-10 pr-4 sm:pr-8"
-              >
-                {/* Main Elevated Light Frame */}
-                <div className="relative aspect-[4/3] rounded-[28px] overflow-hidden bg-white border border-slate-200/90 shadow-[0_28px_70px_rgba(30,58,138,0.12)] p-2.5">
-                  <div className="w-full h-full rounded-[20px] overflow-hidden bg-[#F1F5F9]">
-                    <img
-                      src={slide.image}
-                      alt={slide.highlight}
-                      className="w-full h-full object-cover"
+          {/* RIGHT: 3D-Tilt Interactive Product Stage with Swipe/Drag */}
+          <div className="lg:col-span-6 order-1 lg:order-2 [perspective:1200px]">
+            <div className="relative">
+              {/* Decorative Offset Back Card for depth */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute -inset-2 rounded-[32px] bg-gradient-to-br from-[#1E3A8A]/10 via-transparent to-[#EA580C]/12 blur-md pointer-events-none"
+              />
+
+              {/* Main Stage Card */}
+              <div className="relative rounded-[28px] bg-white border border-slate-200/90 shadow-[0_28px_70px_rgba(30,58,138,0.12)] p-3 sm:p-4 overflow-hidden">
+                {/* Top Stage Bar inside frame (NO collision with floating WhatsApp!) */}
+                <div className="flex items-center justify-between gap-2 pb-2.5 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1E3A8A] text-[10px] font-extrabold uppercase tracking-wider">
+                      {product.badge}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                      Swipe or use arrows
+                    </span>
+                  </div>
+                  <span className="font-display text-xs font-extrabold text-[#0F172A] bg-[#F1F5F9] px-2.5 py-1 rounded-full">
+                    {String(index + 1).padStart(2, '0')}
+                    <span className="text-slate-400 font-semibold">
+                      {' '}/ {String(total).padStart(2, '0')}
+                    </span>
+                  </span>
+                </div>
+
+                {/* Draggable Animated Media Canvas */}
+                <div className="relative aspect-[16/11] sm:aspect-[16/10] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F8FAFC] via-white to-[#F1F5F9] border border-slate-100 select-none">
+                  <AnimatePresence mode="wait" custom={direction}>
+                    <motion.div
+                      key={product.id}
+                      custom={direction}
+                      variants={mediaVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      drag="x"
+                      dragConstraints={{ left: 0, right: 0 }}
+                      dragElastic={0.2}
+                      onDragEnd={(_, info) => {
+                        if (info.offset.x < -55) paginate(1);
+                        else if (info.offset.x > 55) paginate(-1);
+                      }}
+                      className="w-full h-full cursor-grab active:cursor-grabbing relative"
+                    >
+                      <motion.img
+                        src={product.image}
+                        alt={product.name}
+                        draggable={false}
+                        initial={{ scale: theme.imageFit === 'cover' ? 1.06 : 0.96 }}
+                        animate={{ scale: theme.imageFit === 'cover' ? 1 : 1 }}
+                        transition={{ duration: 4.5, ease: 'easeOut' }}
+                        className={`w-full h-full ${
+                          theme.imageFit === 'contain'
+                            ? 'object-contain p-4 drop-shadow-[0_18px_28px_rgba(15,23,42,0.18)]'
+                            : 'object-cover'
+                        }`}
+                      />
+                      {/* Subtle glass gradient sheen on cover images */}
+                      {theme.imageFit === 'cover' && (
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/20 via-transparent to-transparent pointer-events-none" />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Floating Left/Right Overlay Arrow Controls */}
+                  <button
+                    type="button"
+                    onClick={() => paginate(-1)}
+                    aria-label="Previous product slide"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1E3A8A] text-[#0F172A] hover:text-white border border-slate-200/80 shadow-lg backdrop-blur-sm inline-flex items-center justify-center transition-all hover:scale-105 cursor-pointer z-10"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => paginate(1)}
+                    aria-label="Next product slide"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-[#EA580C] text-[#0F172A] hover:text-white border border-slate-200/80 shadow-lg backdrop-blur-sm inline-flex items-center justify-center transition-all hover:scale-105 cursor-pointer z-10"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+
+                  {/* Bottom Auto-Play Progress Line inside Stage */}
+                  <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-200/80 z-10">
+                    <motion.div
+                      key={`${product.id}-${isAutoPlaying}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: isAutoPlaying ? 1 : 0.25 }}
+                      transition={{
+                        duration: isAutoPlaying ? SLIDE_DURATION / 1000 : 0.25,
+                        ease: 'linear',
+                      }}
+                      className={`h-full origin-left bg-gradient-to-r ${theme.barGradient}`}
                     />
                   </div>
                 </div>
-
-                {/* Floating Secondary Inset Thumbnail */}
-                <div className="absolute bottom-0 right-0 w-36 sm:w-44 aspect-[4/3] rounded-2xl overflow-hidden bg-white p-1.5 border border-slate-200 shadow-[0_18px_40px_rgba(15,23,42,0.14)] animate-float-slow">
-                  <img
-                    src={slide.secondaryImage}
-                    alt={`${slide.highlight} view`}
-                    className="w-full h-full object-cover rounded-xl"
-                  />
-                </div>
-
-                {/* Floating Quality Pill */}
-                <div className="absolute -top-4 left-4 sm:left-6 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-[0_10px_28px_rgba(15,23,42,0.1)] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[#FFF7ED] text-[#EA580C] inline-flex items-center justify-center">
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-xs font-bold text-[#0F172A]">{slide.floatingTag}</span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Slider Controls: Arrows + Progress Pill Dots */}
-        <div className="mt-10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            {HERO_SLIDES.map((s, i) => {
+        {/* BOTTOM: Interactive Product Thumbnail Dock (ALL 8 Products Visible!) */}
+        <div className="mt-7 sm:mt-8 flex items-center gap-3">
+          {/* Play / Pause Button */}
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? 'Resume auto-slide' : 'Pause auto-slide'}
+            title={paused ? 'Play auto-slider' : 'Pause auto-slider'}
+            className="w-10 h-10 rounded-full bg-white border border-slate-200/90 text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white shadow-sm inline-flex items-center justify-center shrink-0 transition-all cursor-pointer"
+          >
+            {paused ? <Play className="w-4 h-4 ml-0.5" /> : <Pause className="w-4 h-4" />}
+          </button>
+
+          {/* Horizontal Scrollable Thumbnail Cards */}
+          <div
+            ref={thumbScrollRef}
+            className="flex-1 flex items-stretch gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {PRODUCTS.map((item, i) => {
               const active = i === index;
               return (
                 <button
-                  key={s.id}
+                  key={item.id}
+                  data-thumb-idx={i}
                   type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={`Go to slide ${i + 1}: ${s.highlight}`}
-                  className={`relative h-2.5 rounded-full overflow-hidden transition-all duration-300 cursor-pointer ${
-                    active ? 'w-14 bg-slate-200' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+                  onClick={() => goToSlide(i)}
+                  className={`relative group flex items-center gap-2.5 px-3 py-2 rounded-2xl border text-left transition-all duration-300 shrink-0 w-[184px] sm:w-[200px] overflow-hidden cursor-pointer ${
+                    active
+                      ? 'bg-white border-[#1E3A8A] shadow-[0_10px_24px_rgba(30,58,138,0.14)] -translate-y-0.5'
+                      : 'bg-white/80 border-slate-200/80 hover:bg-white hover:border-slate-300 opacity-85 hover:opacity-100'
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      key={`${s.id}-${paused}`}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: paused ? 0.35 : 1 }}
-                      transition={{ duration: paused ? 0.2 : SLIDE_INTERVAL / 1000, ease: 'linear' }}
-                      className="absolute inset-0 bg-gradient-to-r from-[#1E3A8A] to-[#EA580C] origin-left rounded-full"
+                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#F1F5F9] border border-slate-100 shrink-0 p-0.5">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className={`w-full h-full rounded-lg ${
+                        item.category === 'AC Drives (VFD)' ? 'object-contain' : 'object-cover'
+                      }`}
                     />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={`text-[9px] font-extrabold uppercase tracking-wider truncate ${
+                        active ? 'text-[#EA580C]' : 'text-slate-400'
+                      }`}
+                    >
+                      0{i + 1} • {item.brand}
+                    </div>
+                    <div
+                      className={`font-display text-[11px] font-bold leading-tight truncate mt-0.5 ${
+                        active ? 'text-[#0F172A]' : 'text-slate-600'
+                      }`}
+                    >
+                      {item.name}
+                    </div>
+                  </div>
+
+                  {/* Active Progress Underline */}
+                  {active && (
+                    <div className="absolute inset-x-0 bottom-0 h-[2.5px] bg-slate-100">
+                      <motion.div
+                        key={`thumb-${item.id}-${isAutoPlaying}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: isAutoPlaying ? 1 : 0.25 }}
+                        transition={{
+                          duration: isAutoPlaying ? SLIDE_DURATION / 1000 : 0.25,
+                          ease: 'linear',
+                        }}
+                        className={`h-full origin-left bg-gradient-to-r ${theme.barGradient}`}
+                      />
+                    </div>
                   )}
                 </button>
               );
             })}
-            <span className="ml-2 text-xs font-semibold text-slate-500 hidden sm:inline">
-              0{index + 1} / 0{HERO_SLIDES.length}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous slide"
-              className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] shadow-xs inline-flex items-center justify-center transition-all cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next slide"
-              className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-[#EA580C] hover:text-white hover:border-[#EA580C] shadow-xs inline-flex items-center justify-center transition-all cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
           </div>
         </div>
       </div>

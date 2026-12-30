@@ -55,11 +55,11 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      {/* 1. LIGHT EXECUTIVE HERO AUTO-SLIDER */}
-      <HeroAutoSlider />
+      {/* 1. FLAGSHIP PRODUCT-DRIVEN HERO AUTO-SLIDER */}
+      <HeroAutoSlider onRequestQuote={(product) => setSelectedProduct(product)} />
 
       {/* 2. ELEVATED LIGHT STATS STRIP */}
-      <section className="relative z-10 -mt-8 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative z-10 mt-6 sm:-mt-5 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="bg-white rounded-3xl border border-slate-200/90 shadow-[0_20px_50px_rgba(30,58,138,0.08)] py-7 px-6 grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-200/70">
             {STATS.map((stat) => (

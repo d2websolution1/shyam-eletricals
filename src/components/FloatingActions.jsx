@@ -13,7 +13,7 @@ export default function FloatingActions() {
   }, []);
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5">
       <AnimatePresence>
         {showTop && (
           <motion.button
@@ -23,9 +23,9 @@ export default function FloatingActions() {
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Back to top"
-            className="w-11 h-11 rounded-full bg-[#0B1F4D] text-white shadow-lg hover:bg-[#F25C05] transition-colors inline-flex items-center justify-center cursor-pointer"
+            className="w-10 h-10 rounded-full bg-[#1E3A8A] text-white shadow-lg hover:bg-[#EA580C] transition-colors inline-flex items-center justify-center cursor-pointer"
           >
-            <ArrowUp className="w-5 h-5" />
+            <ArrowUp className="w-4 h-4" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -37,10 +37,10 @@ export default function FloatingActions() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="group relative flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_12px_30px_rgba(5,150,105,0.4)] transition-all hover:scale-105"
+        className="group relative flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_10px_24px_rgba(5,150,105,0.35)] transition-all hover:scale-105"
       >
         <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-20 pointer-events-none" />
-        <MessageCircle className="w-5 h-5 relative" />
+        <MessageCircle className="w-4 h-4 relative" />
         <span className="hidden sm:inline text-xs font-bold relative">Quick Quote</span>
       </a>
     </div>
